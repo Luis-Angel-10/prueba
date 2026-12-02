@@ -1,0 +1,8 @@
+{
+  "Servidor": "localhost",
+  "ServidorAndroid": "10.0.2.2",
+  "Puerto": 3306,
+  "BaseDatos": "techstock",
+  "Usuario": "techstock_app",
+  "Contrasena": "TechStock_2026"
+}

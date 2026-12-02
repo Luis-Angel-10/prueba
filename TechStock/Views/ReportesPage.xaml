@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.ReportesPage"
+             x:DataType="vm:ReportesViewModel"
+             Title="{Binding Titulo}">
+
+    <ContentPage.Resources>
+        <!-- Pestaña activa / inactiva -->
+        <Style x:Key="Pestana" TargetType="Button" BasedOn="{StaticResource BotonAccesoRapido}">
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20,20,20,0" RowSpacing="12">
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout>
+                <Label Text="Reportes" Style="{StaticResource TituloPagina}" />
+                <Label Text="{Binding ResumenReporte}" Style="{StaticResource SubtituloPagina}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="Actualizar" Style="{StaticResource BotonSecundario}"
+                    Command="{Binding CargarCommand}" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Selector de reporte -->
+        <FlexLayout Grid.Row="1" Wrap="Wrap">
+            <Button Text="1 · Productos y categoría" Style="{StaticResource Pestana}"
+                    Command="{Binding SeleccionarReporteCommand}" CommandParameter="1">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding MostrarReporte1}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Text="2 · Resumen por categoría" Style="{StaticResource Pestana}"
+                    Command="{Binding SeleccionarReporteCommand}" CommandParameter="2">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding MostrarReporte2}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Text="3 · Movimientos" Style="{StaticResource Pestana}"
+                    Command="{Binding SeleccionarReporteCommand}" CommandParameter="3">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding MostrarReporte3}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </FlexLayout>
+
+        <!-- Consulta SQL ejecutada (para la demostración) -->
+        <Border Grid.Row="2" Style="{StaticResource Tarjeta}" BackgroundColor="{StaticResource Oscuro}" Stroke="{StaticResource OscuroSuave}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding DescripcionReporte}" TextColor="White" FontAttributes="Bold" FontSize="13" />
+                <ScrollView Orientation="Horizontal">
+                    <Label Text="{Binding SqlReporte}" Style="{StaticResource TextoCodigo}" />
+                </ScrollView>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Reporte 1: INNER JOIN -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding ProductosConCategoria}" IsVisible="{Binding MostrarReporte1}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:ProductoCategoriaReporte">
+                    <Border Style="{StaticResource Tarjeta}" Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding Producto}" Style="{StaticResource TituloTarjeta}" />
+                            <Label Grid.Column="1" Text="{Binding ValorInventario, StringFormat='{0:C}'}"
+                                   FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                            <Label Grid.Row="1" Style="{StaticResource TextoSecundario}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding Categoria}" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding Tipo}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding Precio, StringFormat='{0:C}'}" />
+                                        <Span Text=" × " />
+                                        <Span Text="{Binding Existencias, StringFormat='{0} pzas'}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Reporte 2: LEFT JOIN + GROUP BY -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding ResumenPorCategoria}" IsVisible="{Binding MostrarReporte2}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="{OnIdiom Phone=1, Default=2}" VerticalItemSpacing="10" HorizontalItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:ResumenCategoriaReporte">
+                    <Border Style="{StaticResource Tarjeta}">
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="10">
+                            <Label Grid.ColumnSpan="3" Text="{Binding Categoria}" Style="{StaticResource TituloTarjeta}" />
+                            <Label Grid.Row="1" Text="Productos" Style="{StaticResource EtiquetaKpi}" />
+                            <Label Grid.Row="2" Text="{Binding TotalProductos}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="Piezas" Style="{StaticResource EtiquetaKpi}" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding TotalExistencias}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                            <Label Grid.Row="1" Grid.Column="2" Text="Valor" Style="{StaticResource EtiquetaKpi}" />
+                            <Label Grid.Row="2" Grid.Column="2" Text="{Binding ValorInventario, StringFormat='{0:C0}'}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Reporte 3: JOIN de tres tablas -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding MovimientosDetallados}" IsVisible="{Binding MostrarReporte3}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:MovimientoInventario">
+                    <Border Style="{StaticResource Tarjeta}" Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding NombreProducto}" Style="{StaticResource TituloTarjeta}" />
+                            <Label Grid.Column="1" Text="{Binding CantidadConSigno}" FontSize="18" FontAttributes="Bold"
+                                   TextColor="{StaticResource Peligro}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding EsEntrada}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource Exito}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Row="1" Style="{StaticResource TextoSecundario}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding NombreCategoria}" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding Tipo}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding Motivo}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding Fecha, StringFormat='{0:dd/MM/yyyy HH:mm}'}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="3" IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>
